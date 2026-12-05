@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State-Space Lab — atlas de espaços de estados</title>
+<meta name="description" content="Cada configuração de um quebra-cabeça é um vértice, cada movimento é uma aresta. O BFS descobre o grafo enquanto o explora: Torre de Hanói, 8-puzzle e Rush Hour, calculados no navegador.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316212C'/%3E%3Cpath d='M16 5 27 25H5z' fill='none' stroke='%23F2BE3B' stroke-width='2'/%3E%3Cpath d='M16 15l5.5 10h-11z' fill='%23C8381E'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/css/tokens.css">
+<link rel="stylesheet" href="src/css/app.css">
+</head>
+<body data-view="home">
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<div id="sr-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<header class="top">
+  <a class="brand" href="#/" aria-label="State-Space Lab, início">
+    <svg class="mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false">
+      <path d="M16 3 29 27H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M16 15l6.5 12h-13z" fill="var(--stamp)"/>
+      <path d="M16 3l6.5 12h-13zM9.5 15 3 27h13z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".55"/>
+    </svg>
+    <span class="wordmark"><b>State-Space</b><i>Lab</i></span>
+  </a>
+  <nav class="plates" aria-label="Cartas do atlas">
+    <a href="#/hanoi" data-route="hanoi"><span class="roman" aria-hidden="true">I</span>Hanoi</a>
+    <a href="#/8puzzle" data-route="8puzzle"><span class="roman" aria-hidden="true">II</span>8-puzzle</a>
+    <a href="#/rush" data-route="rush"><span class="roman" aria-hidden="true">III</span>Rush Hour</a>
+  </nav>
+  <div class="tools">
+    <button type="button" class="btn ghost" id="btn-freeze" aria-pressed="false" title="Pausar todas as animações de fundo"><span class="ico-slot" data-ico="freeze"></span><span class="lbl">Pausar animações</span></button>
+    <button type="button" class="btn ghost" id="btn-present" aria-pressed="false" aria-keyshortcuts="P" title="Modo apresentação (P)"><span class="ico-slot" data-ico="present"></span><span class="lbl">Apresentar</span><kbd>P</kbd></button>
+    <button type="button" class="btn ghost" id="btn-keys" aria-haspopup="dialog" aria-keyshortcuts="?" title="Atalhos de teclado (?)"><span class="ico-slot" data-ico="keys"></span><span class="lbl">Atalhos</span><kbd>?</kbd></button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <!-- ─────────── INÍCIO ─────────── -->
+  <section class="view" id="view-home" aria-labelledby="h-home">
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Grafos · EDA2 · UnB</p>
+        <h1 id="h-home">Todo quebra-cabeça é um mapa que ninguém desenhou.</h1>
+        <p class="lede">Cada configuração é um <b>ponto</b>; cada movimento, uma <b>estrada</b>. A busca em largura (BFS) desenha o mapa enquanto o percorre e entrega o caminho mais curto até a meta.</p>
+        <div class="hero-cta">
+          <a class="btn primary" href="#/hanoi">Explorar a Torre de Hanói</a>
+          <a class="btn" href="#/8puzzle">Abrir o 8-puzzle</a>
+        </div>
+      </div>
+      <figure class="hero-art">
+        <canvas id="hero-hanoi" role="img" aria-label="Grafo da Torre de Hanói com 6 discos sendo descoberto camada por camada pelo BFS: um triângulo de Sierpinski"></canvas>
+        <figcaption>729 configurações, 1.092 movimentos. Ninguém desenhou: o BFS descobriu.</figcaption>
+      </figure>
+    </div>
+    <aside class="key" aria-labelledby="h-key">
+        <h2 id="h-key">Chave da carta</h2>
+        <dl>
+          <div><dt><svg width="34" height="18" viewBox="0 0 34 18" aria-hidden="true"><circle cx="17" cy="9" r="6" fill="var(--c2)" stroke="var(--ink)" stroke-width="1.5"/></svg></dt><dd><b>Ponto</b> = uma configuração do jogo (vértice)</dd></div>
+          <div><dt><svg width="34" height="18" viewBox="0 0 34 18" aria-hidden="true"><path d="M3 9h28" stroke="var(--ink)" stroke-width="1.6"/></svg></dt><dd><b>Linha</b> = um movimento (aresta)</dd></div>
+          <div><dt><svg width="34" height="18" viewBox="0 0 34 18" aria-hidden="true"><path d="M3 9c8-8 20 8 28 0" stroke="var(--stamp)" stroke-width="3" fill="none" stroke-linecap="round"/></svg></dt><dd><b>Fio vermelho</b> = o caminho mínimo</dd></div>
+          <div class="key-ramp"><dt><span class="ramp-bar" aria-hidden="true"></span></dt><dd><b>Cor</b> = camada do BFS: distância até a meta. <span class="ramp-ends"><span>perto</span><span>longe</span></span></dd></div>
+        </dl>
+      </aside>
+
+    <section class="index" aria-labelledby="h-index">
+      <div class="index-head"><h2 id="h-index">Índice do atlas</h2><p>Três cartas, um mesmo algoritmo. Tudo é calculado neste navegador, sem rede.</p></div>
+      <ol class="doors">
+        <li><a class="door" href="#/hanoi" aria-describedby="door1-d">
+          <span class="door-roman" aria-hidden="true">I</span>
+          <span class="door-thumb"><canvas id="th-hanoi" width="260" height="220" role="img" aria-label="Miniatura animada: o grafo da Torre de Hanói com 4 discos sendo descoberto camada por camada"></canvas></span>
+          <span class="door-body"><b class="door-t">Torre de Hanói</b><span id="door1-d" class="door-d">O grafo vira um triângulo de Sierpinski e o caminho mais curto entre os cantos é único: 2<sup>d</sup> − 1 passos.</span></span>
+          <span class="door-facts"><span><b>3<sup>d</sup></b> vértices</span><span><b>2<sup>d</sup> − 1</b> passos</span></span>
+          <span class="door-go" aria-hidden="true" data-ico="arrow"></span></a></li>
+        <li><a class="door" href="#/8puzzle" aria-describedby="door2-d">
+          <span class="door-roman" aria-hidden="true">II</span>
+          <span class="door-thumb"><div id="th-eight" class="mini8" role="img" aria-label="Miniatura animada: um tabuleiro de 8-puzzle resolvendo-se pelo caminho ótimo"></div></span>
+          <span class="door-body"><b class="door-t">8-puzzle</b><span id="door2-d" class="door-d">Metade dos tabuleiros possíveis nunca chega à meta. O pior caso que chega exige 31 movimentos.</span></span>
+          <span class="door-facts"><span><b>181.440</b> alcançáveis</span><span><b>31</b> o mais difícil</span></span>
+          <span class="door-go" aria-hidden="true" data-ico="arrow"></span></a></li>
+        <li><a class="door" href="#/rush" aria-describedby="door3-d">
+          <span class="door-roman" aria-hidden="true">III</span>
+          <span class="door-thumb"><div id="th-rush" class="mini-rush" role="img" aria-label="Miniatura animada: um tabuleiro de Rush Hour resolvendo a fase 1"></div></span>
+          <span class="door-body"><b class="door-t">Rush Hour</b><span id="door3-d" class="door-d">Seis fases conferidas pelo BFS. Ele devolve o mínimo de passos e acha a pior posição possível de cada tabuleiro.</span></span>
+          <span class="door-facts"><span><b>6</b> fases</span><span><b>BFS</b> prova o mínimo</span></span>
+          <span class="door-go" aria-hidden="true" data-ico="arrow"></span></a></li>
+      </ol>
+    </section>
+
+    <section class="algos" aria-labelledby="h-algos">
+      <h2 id="h-algos">Algoritmos do atlas</h2>
+      <dl>
+        <div><dt>BFS</dt><dd>Solução com o menor número de movimentos. <code>O(V + E)</code></dd></div>
+        <div><dt>BFS reverso</dt><dd>Parte da meta e mede a distância de todo estado; o mais distante é a fase mais difícil. <code>O(V + E)</code></dd></div>
+        <div><dt>Componentes conexos</dt><dd>Prova que metade das permutações do 8-puzzle é inalcançável. <code>O(V + E)</code></dd></div>
+        <div><dt>DFS</dt><dd>Acha uma solução, não a ótima: o duelo mostra o custo. <code>O(V + E)</code></dd></div>
+        <div><dt>Lista de adjacência</dt><dd>Grafo materializado para desenhar Hanói e para contar graus. <code>O(V + E)</code></dd></div>
+      </dl>
+    </section>
+  </section>
+
+  <!-- ─────────── CARTA I · HANÓI ─────────── -->
+  <section class="view" id="view-hanoi" hidden aria-labelledby="h-hanoi">
+    <header class="plate-head">
+      <div class="plate-title">
+        <p class="eyebrow"><span class="roman" aria-hidden="true">I</span> Carta · grafo implícito</p>
+        <h1 id="h-hanoi">Torre de Hanói</h1>
+        <p class="lede noise">Com <i>d</i> discos há 3<sup><i>d</i></sup> configurações. Mover um disco é uma aresta. Ninguém desenha o grafo: ele aparece, e é um triângulo de Sierpinski.</p>
+      </div>
+      <div class="controls" role="group" aria-label="Configuração da Torre de Hanói">
+        <label class="ctl-range"><span>Discos</span><input id="hn-d" type="range" min="2" max="8" value="5" aria-describedby="hn-d-desc"><output id="hn-d-out" for="hn-d">5</output></label>
+        <span id="hn-d-desc" class="sr-only">De 2 a 8 discos. Muda o número de estados do grafo.</span>
+        <div class="seg" role="radiogroup" aria-label="O que a linha do tempo mostra">
+          <label><input type="radio" name="hn-mode" value="explore" checked><span>Explorar com BFS</span></label>
+          <label><input type="radio" name="hn-mode" value="solve"><span>Percorrer a solução</span></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="hn-path" checked><span>Fio do caminho ótimo</span></label>
+      </div>
+    </header>
+    <div class="workspace">
+      <div class="stage-col">
+        <figure class="stage hn-stage">
+          <canvas id="hn-canvas" role="img" aria-label="Grafo da Torre de Hanói"></canvas>
+          <div class="corner c-a" aria-hidden="true">início<br><b>tudo no pino A</b></div>
+          <div class="corner c-b" aria-hidden="true">tudo no pino B</div>
+          <div class="corner c-c" aria-hidden="true">meta<br><b>tudo no pino C</b></div>
+          <div class="tip" id="hn-tip" hidden></div>
+          <figcaption class="stage-cap noise"><span class="ramp-bar" aria-hidden="true"></span> camada do BFS: <b>0</b> (início) até <b id="hn-maxlayer">31</b> (mais longe). Pontos vazados estão na fila; as arestas surgem quando o vértice é expandido.</figcaption>
+        </figure>
+        <div id="hn-transport"></div>
+        <section class="facts" id="hn-facts" aria-labelledby="hn-facts-h">
+          <h2 id="hn-facts-h">A conta fecha</h2>
+          <dl class="facts-grid"></dl>
+        </section>
+      </div>
+      <aside class="side-col">
+        <section class="panel towers" aria-labelledby="hn-tw-h">
+          <h2 id="hn-tw-h">Estado no cursor</h2>
+          <svg id="hn-towers" viewBox="0 0 360 200" role="img" aria-label="Torres de Hanói no estado atual"></svg>
+          <p class="tw-cap" id="hn-tw-cap"></p>
+        </section>
+        <section class="panel" id="hn-think"></section>
+        <p class="limit-note noise">Teto de estados: o BFS desta interface para em 500.000. <button type="button" class="link" id="hn-limit">Testar com 12 discos (531.441 estados)</button></p>
+        <div class="alert err" id="hn-limit-out" role="alert" hidden></div>
+      </aside>
+    </div>
+    <section class="duel" id="hn-duel" aria-labelledby="hn-duel-h"></section>
+  </section>
+
+  <!-- ─────────── CARTA II · 8-PUZZLE ─────────── -->
+  <section class="view" id="view-8puzzle" hidden aria-labelledby="h-8">
+    <header class="plate-head">
+      <div class="plate-title">
+        <p class="eyebrow"><span class="roman" aria-hidden="true">II</span> Carta · distância de todo estado</p>
+        <h1 id="h-8">8-puzzle</h1>
+        <p class="lede noise">Um BFS parte da meta e mede, para cada um dos 181.440 tabuleiros alcançáveis, quantos movimentos faltam. Jogue: o número ao lado do tabuleiro é sempre o ótimo.</p>
+      </div>
+      <div class="controls" role="group" aria-label="Ações do tabuleiro">
+        <button type="button" class="btn" id="e-shuffle"><span data-ico="shuffle"></span>Embaralhar</button>
+        <button type="button" class="btn" id="e-hard"><span data-ico="mountain"></span>Fase mais difícil</button>
+        <button type="button" class="btn" id="e-swap"><span data-ico="swap"></span>Trocar duas peças</button>
+        <button type="button" class="btn" id="e-hint"><span data-ico="hint"></span>Dica</button>
+        <button type="button" class="btn primary" id="e-solve"><span data-ico="play"></span>Resolver</button>
+      </div>
+    </header>
+    <div class="workspace">
+      <div class="stage-col">
+        <div class="stage-split">
+          <section class="board-card" aria-labelledby="e-board-h">
+            <h2 id="e-board-h" class="sr-only">Tabuleiro</h2>
+            <div class="dist" id="e-dist" aria-live="polite">
+              <span class="dist-n" id="e-dist-n">–</span>
+              <span class="dist-t" id="e-dist-t">passos até a meta</span>
+            </div>
+            <div class="board8" id="e-board" role="grid" aria-label="Tabuleiro do 8-puzzle. Use as setas para deslizar uma peça."></div>
+            <p class="comp-badge" id="e-comp"></p>
+            <p class="moves-line"><span id="e-moves">0 movimentos</span><span class="goal-mini noise" aria-label="Meta: 1 2 3, 4 5 6, 7 8 vazio">meta <i>123·456·78_</i></span></p>
+          </section>
+          <figure class="stage atlas-stage">
+            <canvas id="e-atlas" role="img" aria-label="Atlas radial dos estados do 8-puzzle"></canvas>
+            <div class="loader" id="e-loader" role="status">
+              <div class="loader-box">
+                <p class="loader-t" id="e-load-t">Descobrindo o grafo…</p>
+                <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="e-load-t"><i id="e-load-bar"></i></div>
+                <p class="loader-s" id="e-load-s">camada 0 · 1 estado</p>
+              </div>
+            </div>
+            <div class="alert err in-stage" id="e-err" role="alert" hidden></div>
+            <figcaption class="stage-cap"><span id="e-atlas-cap">Cada ponto é um tabuleiro. Raio e cor = movimentos até a meta. Clique num anel para carregar um estado dessa camada.</span></figcaption>
+          </figure>
+        </div>
+        <section class="chart-card" aria-labelledby="e-chart-h">
+          <div class="chart-head"><h2 id="e-chart-h">Histograma de camadas</h2>
+            <dl class="stat-strip" id="e-stats"></dl></div>
+          <canvas id="e-chart" height="170" role="img" aria-label="Quantidade de estados por distância até a meta"></canvas>
+          <div class="sr-only"><table id="e-chart-table"><caption>Estados por camada</caption><thead><tr><th>Camada</th><th>Estados</th></tr></thead><tbody></tbody></table></div>
+        </section>
+      </div>
+      <aside class="side-col">
+        <section class="panel" id="e-think"></section>
+        <div class="trace-row">
+          <button type="button" class="btn" id="e-trace"><span data-ico="eye"></span>Ver o BFS pensando a partir deste tabuleiro</button>
+          <div id="e-transport"></div>
+        </div>
+      </aside>
+    </div>
+    <section class="duel" id="e-duel" aria-labelledby="e-duel-h"></section>
+  </section>
+
+  <!-- ─────────── CARTA III · RUSH HOUR ─────────── -->
+  <section class="view" id="view-rush" hidden aria-labelledby="h-rush">
+    <header class="plate-head">
+      <div class="plate-title">
+        <p class="eyebrow"><span class="roman" aria-hidden="true">III</span> Carta · regras que geram o grafo</p>
+        <h1 id="h-rush">Rush Hour</h1>
+        <p class="lede noise">Tire o carro vermelho pela saída da direita. Cada fase é conferida pelo BFS: o mínimo de passos é calculado, e a solução, reproduzida regra por regra.</p>
+      </div>
+      <div class="controls" role="group" aria-label="Ações do tabuleiro">
+        <button type="button" class="btn" id="r-reset"><span data-ico="reset"></span>Reiniciar fase</button>
+        <button type="button" class="btn" id="r-hard"><span data-ico="mountain"></span>Pior posição</button>
+        <button type="button" class="btn" id="r-hint"><span data-ico="hint"></span>Dica</button>
+        <button type="button" class="btn primary" id="r-solve"><span data-ico="play"></span>Resolver</button>
+      </div>
+    </header>
+    <div class="levels" id="r-levels" role="radiogroup" aria-label="Fases"></div>
+    <div class="workspace">
+      <div class="stage-col">
+        <div class="stage-split">
+          <section class="board-card" aria-labelledby="r-board-h">
+            <h2 id="r-board-h" class="sr-only">Tabuleiro</h2>
+            <div class="dist" aria-live="polite"><span class="dist-n" id="r-dist-n">–</span><span class="dist-t">passos até a saída (ótimo)</span></div>
+            <div class="rh-wrap"><div class="rh-board" id="r-board" role="application" aria-label="Tabuleiro do Rush Hour. Selecione um carro e use as setas, ou arraste."></div><span class="rh-exit" aria-hidden="true">saída</span></div>
+            <p class="hint-line" id="r-hint-out" aria-live="polite"></p>
+            <p class="moves-line"><span id="r-moves">0 passos</span><span class="goal-mini noise">arraste, use as setas ou clique numa casa vazia</span></p>
+            <div class="alert ok" id="r-win" role="status" hidden></div>
+          </section>
+          <figure class="stage atlas-stage">
+            <canvas id="r-atlas" role="img" aria-label="Atlas radial dos estados da fase"></canvas>
+            <div class="loader" id="r-loader" role="status">
+              <div class="loader-box">
+                <p class="loader-t" id="r-load-t">Descobrindo o grafo…</p>
+                <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="r-load-t"><i id="r-load-bar"></i></div>
+                <p class="loader-s" id="r-load-s">camada 0 · 1 estado</p>
+              </div>
+            </div>
+            <div class="alert err in-stage" id="r-err" role="alert" hidden></div>
+            <figcaption class="stage-cap"><span id="r-atlas-cap">Cada ponto é uma posição dos carros alcançável nesta fase. Raio e cor = passos até a saída.</span></figcaption>
+          </figure>
+        </div>
+        <section class="chart-card" aria-labelledby="r-chart-h">
+          <div class="chart-head"><h2 id="r-chart-h">Histograma de camadas</h2><dl class="stat-strip" id="r-stats"></dl></div>
+          <canvas id="r-chart" height="170" role="img" aria-label="Quantidade de posições por distância até a saída"></canvas>
+          <div class="sr-only"><table id="r-chart-table"><caption>Posições por camada</caption><thead><tr><th>Camada</th><th>Posições</th></tr></thead><tbody></tbody></table></div>
+        </section>
+      </div>
+      <aside class="side-col">
+        <section class="panel" id="r-think"></section>
+        <div class="trace-row">
+          <button type="button" class="btn" id="r-trace"><span data-ico="eye"></span>Ver o BFS pensando a partir desta posição</button>
+          <div id="r-transport"></div>
+        </div>
+        <section class="panel proof" aria-labelledby="r-proof-h">
+          <h2 id="r-proof-h">Fases conferidas pelo BFS</h2>
+          <ol class="proof-list" id="r-proof"></ol>
+        </section>
+      </aside>
+    </div>
+    <section class="duel" id="r-duel" aria-labelledby="r-duel-h"></section>
+  </section>
+</main>
+
+<footer class="foot noise">
+  <span>HTML, CSS e JS puros; BFS em Web Worker; sem dependências, sem rede.</span>
+  <span>Grupo G20 · EDA2 2026.2 · Cap. 3, grafos não ponderados</span>
+</footer>
+
+<div class="present-hint" id="present-hint" hidden>Modo apresentação · <kbd>P</kbd> ou <kbd>Esc</kbd> para sair</div>
+
+<dialog id="dlg-keys" aria-labelledby="dlg-keys-h">
+  <form method="dialog">
+    <h2 id="dlg-keys-h">Atalhos de teclado</h2>
+    <dl class="keys">
+      <div><dt><kbd>P</kbd></dt><dd>Modo apresentação (esconde ruído, aumenta a fonte)</dd></div>
+      <div><dt><kbd>0</kbd> <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Início · Hanói · 8-puzzle · Rush Hour</dd></div>
+      <div><dt><kbd>Espaço</kbd></dt><dd>Reproduzir ou pausar a linha do tempo</dd></div>
+      <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Passo atrás ou à frente na linha do tempo</dd></div>
+      <div><dt><kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd></dt><dd>Pular de camada em camada</dd></div>
+      <div><dt><kbd>Início</kbd> <kbd>Fim</kbd></dt><dd>Ir ao começo ou ao fim da linha do tempo</dd></div>
+      <div><dt><kbd>S</kbd></dt><dd>Resolver (8-puzzle e Rush Hour)</dd></div>
+      <div><dt><kbd>D</kbd></dt><dd>Dica: próximo movimento ótimo</dd></div>
+      <div><dt><kbd>R</kbd></dt><dd>Reiniciar (Rush Hour) ou embaralhar (8-puzzle)</dd></div>
+      <div><dt><kbd>Setas</kbd> no tabuleiro</dt><dd>Deslizam a peça (8-puzzle) ou o carro selecionado (Rush Hour)</dd></div>
+      <div><dt><kbd>?</kbd></dt><dd>Esta lista</dd></div>
+    </dl>
+    <button class="btn primary" value="close">Fechar</button>
+  </form>
+</dialog>
+
+<script type="module" src="src/js/app.js"></script>
+</body>
+</html>
