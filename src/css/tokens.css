@@ -1,0 +1,53 @@
+/* tokens.css — State-Space Lab · "Atlas".
+   Conceito: um atlas de universos possíveis. Papel de carta, tinta de nanquim, carimbo vermelho para "a resposta".
+   Regra de cor: a escala MARÉ (ouro → verde → verde-água → azul → índigo) significa SEMPRE distância/camada do BFS.
+   Vermelho-carimbo significa SEMPRE "você / o caminho mínimo". Nenhuma outra cor carrega significado. */
+:root {
+  /* papel e tinta */
+  --paper: #F5F0E4;
+  --paper-2: #ECE5D2;
+  --plate: #FBF8F0;          /* superfície de palco */
+  --ink: #16212C;            /* texto, contornos */
+  --ink-2: #4A5560;          /* texto secundário (6,7:1 sobre o papel) */
+  --rule: #DDD4BE;           /* linhas finas, grade */
+  --rule-2: #B9AE92;         /* linhas de moldura */
+  --stamp: #C8381E;          /* carimbo: caminho mínimo, "você", ação primária */
+  --stamp-ink: #FFF8F0;
+  --focus: #1B4FD8;
+
+  /* escala Maré (mesmos pontos de util.js → rampRGB) */
+  --c0: #F2BE3B; --c1: #8DB86B; --c2: #2E9C93; --c3: #2F6DB5; --c4: #2B2A7C;
+  --ramp: linear-gradient(90deg, var(--c0), var(--c1), var(--c2), var(--c3), var(--c4));
+
+  /* semânticas de estado (texto seguro sobre papel) */
+  --ok: #1B6B47; --ok-bg: #E3EFE3;
+  --warn: #7A4F00; --warn-bg: #F6E8C3;
+  --err: #A3231A; --err-bg: #F7DDD6;
+
+  /* tipografia: só fontes do sistema (offline). Serifa de carta para título e números grandes; mono para estados. */
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", Menlo, ui-monospace, monospace;
+
+  --fs-micro: .75rem;    /* 12 */
+  --fs-small: .8125rem;  /* 13 */
+  --fs-body: .9375rem;   /* 15 */
+  --fs-lead: 1.125rem;   /* 18 */
+  --fs-h2: 1.375rem;     /* 22 */
+  --fs-h1: clamp(1.9rem, 1.2rem + 2.2vw, 2.75rem);
+  --fs-hero: clamp(2.1rem, 1rem + 3vw, 3.7rem);
+
+  /* espaçamento (base 4) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
+  /* raio: poucos e secos, como cantos de carta */
+  --r1: 3px; --r2: 6px; --r3: 10px;
+
+  /* movimento: uma única curva "desacelera ao chegar" = a frente de onda do BFS parando na camada */
+  --ease: cubic-bezier(.22, .8, .24, 1);
+  --t-fast: 140ms; --t-med: 260ms; --t-slow: 520ms;
+
+  --maxw: 1480px;
+  --side: 392px;
+}
+html { font-size: 100%; }
+html.present { font-size: 118%; --side: 420px; }
