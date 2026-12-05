@@ -1,0 +1,33 @@
+﻿# Segredos e ambiente
+.env
+.env.*
+!.env.example
+
+# Dependências e saídas de build
+node_modules/
+dist/
+coverage/
+*.log
+
+# Ferramentas locais de IA / fluxo de trabalho (ficam só na máquina)
+.claude/
+.agents/
+.cursor/
+.opencode/
+.gstack/
+.taste-skill/
+.mcp.local.json
+AGENTS.md
+CLAUDE.md
+scripts/
+.specs/tasks/
+.specs/hub/
+.specs/logs/
+.specs/STATE.md
+.specs/ROADMAP.md
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
