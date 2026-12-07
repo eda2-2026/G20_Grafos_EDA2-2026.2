@@ -13,7 +13,7 @@
 
 ## Apresentação
 
-> Link do vídeo de apresentação: _a gravar_
+> [Apresentação G20 - Grafos 2026.2](https://youtu.be/BHWAYy2KMDs)
 
 ## Sobre o trabalho
 
